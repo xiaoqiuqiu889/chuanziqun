@@ -49,8 +49,8 @@ git config user.email "你的邮箱"
 
 * **IDE 类 Agent（Cursor / Trae / Windsurf 等）**
   1. 直接用 IDE 打开本地的 `chuanziqun` 文件夹。
-  2. 在对话中明确要求 Agent **先切分支再改代码**，例如：
-     > 「先基于最新 `main` 创建一个 `feat/你的名字-xxx` 分支，再开始实现功能。」
+  2. 在对话中明确要求 Agent **在自己的专属分支上开发**，例如：
+     > 「切换到我的个人分支 `<你的名字>`，先同步最新 `main`，再开始实现功能。」
 
 * **CLI 类 Agent（Claude Code / Codex / OpenClaw 等）**
   1. 在终端进入项目根目录：
@@ -62,53 +62,75 @@ git config user.email "你的邮箱"
 
 ### 3. Agent 协作约束（重要）
 
-* **禁止直接推送到 `main` 分支**：所有 Agent 改动必须在独立分支完成，经人工 Review 后再合并。
+* **禁止直接推送到 `main` 分支**：所有 Agent 改动必须在各自专属的个人分支完成，经人工 Review 后再合并。
 * **敏感信息隔离**：API Key、Token 等配置写入 `.env` 并加入 `.gitignore`，严禁提交到仓库。
 
 ---
 
-## 三、如何创建并使用自己的分支
+## 三、分支提交方案（每人一个分支）
 
-为了避免多人或多 Agent 并行开发产生冲突，每次开发新功能或修复问题都应基于最新的 `main` 创建独立分支。
+为了简化协作并避免多人或多 Agent 并行开发产生冲突，本仓库采用**每人固定维护一个专属分支**的提交方案：所有开发、修复和 Agent 修改都在各自的个人分支上进行，完成后通过 Pull Request 合并到 `main`。
 
 ### 1. 分支命名规范
 
-| 类型 | 命名格式 | 示例 |
-| :--- | :--- | :--- |
-| 新功能开发 | `feat/<你的名字>-<功能简述>` | `feat/xiaoqiu-login` |
-| 问题修复 | `fix/<你的名字>-<问题简述>` | `fix/xiaoqiu-timeout` |
-| 文档更新 | `docs/<你的名字>-<文档内容>` | `docs/xiaoqiu-readme` |
-| Agent 实验分支 | `agent/<任务简述>` | `agent/init-scaffold` |
+每位成员使用**唯一且固定**的分支名，建议使用英文名、拼音或 GitHub 用户名（不要包含空格或中文）：
 
-### 2. 标准操作流程
+| 成员 | 分支名示例 | 说明 |
+| :--- | :--- | :--- |
+| 成员 A | `xiaoqiu` | 个人专属长期分支 |
+| 成员 B | `zhangsan` | 个人专属长期分支 |
+
+> **原则**：只提交到自己的分支，不向他人分支或 `main` 分支直接推送代码。
+
+### 2. 首次创建个人分支
+
+每位成员仅需在第一次参与开发时执行一次：
 
 ```bash
 # 1. 切回主分支并拉取最新代码
 git checkout main
 git pull origin main
 
-# 2. 创建并切换到自己的新分支
-git checkout -b feat/你的名字-功能名
+# 2. 创建并切换到自己的专属分支
+git checkout -b 你的名字
+
+# 3. 首次推送分支到远程并建立关联
+git push -u origin 你的名字
+```
+
+### 3. 日常开发与提交流程
+
+后续每次开发都在自己的专属分支上进行，开发前先同步最新 `main` 以减少冲突：
+
+```bash
+# 1. 确保当前在自己的分支
+git checkout 你的名字
+
+# 2. 同步最新 main 分支代码
+git fetch origin
+git merge origin/main
 
 # 3. 开发完成后，查看改动并暂存
 git status
 git add .
 
-# 4. 提交改动（建议写清改动类型和内容）
+# 4. 提交改动（建议在提交信息中写清改动类型和内容）
 git commit -m "feat: 完成 xxx 功能"
 
-# 5. 首次推送分支到远程并建立关联
-git push -u origin feat/你的名字-功能名
+# 5. 推送到自己的远程分支
+git push
 ```
 
-### 3. 合并回 `main`（发起 Pull Request）
+### 4. 合并回 `main`（发起 Pull Request）
 
-推送完成后，用以下任意方式发起合并请求：
+推送完成后，用以下任意方式将个人分支的改动合并到 `main`：
 
-* **网页端**：打开仓库页面，点击顶部提示的 **Compare & pull request**，填写改动说明后提交。
+* **网页端**：打开仓库页面，点击顶部提示的 **Compare & pull request**（或进入 **Pull requests → New pull request**，选择 `base: main` ← `compare: 你的名字`），填写改动说明后提交。
 * **命令行（已登录 `gh`）**：
   ```bash
   gh pr create --base main --fill
   ```
 
 待确认无误后点击 **Merge pull request** 即可合并。
+
+> **注意**：合并 PR 时请**保留你的个人分支（不要点击 Delete branch）**，后续继续在该分支同步 `main` 并开发即可。
